@@ -41,7 +41,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run coverage
+      # 2026-12-16：Windows runner 上 npm run coverage 在 Node 24 报
+      #   Could not report code coverage. Error [ERR_OPERATION_FAILED]: coverage file is empty:
+      #   C:\Users\RUNNER~1\AppData\Local\Temp\node-coverage-*\coverage-*.json
+      # 424 个用例全绿仍以 exit 1 收尾（8.3 短路径下 V8 coverage 临时文件写空）。
+      # 覆盖率与运行平台无关，阈值仍由 Linux 矩阵（22.18.0 / 24.x）守住；
+      # Windows 这条改用同一套用例的 npm test，只验证平台可跑性。
+      - run: npm test
       - run: npm run build
 
   package-smoke:
